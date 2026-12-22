@@ -169,6 +169,8 @@ const RoomSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   },
+  startsAt: Date,
+  revision: { type: Number, default: 0 },
   startedAt: {
     type: Date,
     default: null

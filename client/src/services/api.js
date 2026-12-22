@@ -1,13 +1,15 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.DEV ? '/api' : (import.meta.env.VITE_API_URL || '/api');
+// An idle hosted server may need time to wake up. Keep active-round requests short.
+const setupTimeout = 75000;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: 7500,
 });
 
 export const roomApi = {
@@ -16,7 +18,7 @@ export const roomApi = {
    * @param {{ name: string, startingWord: string }} data 
    */
   async createRoom(data) {
-    const response = await api.post('/rooms', data);
+    const response = await api.post('/rooms', data, { timeout: setupTimeout });
     return response.data;
   },
 
@@ -24,8 +26,10 @@ export const roomApi = {
    * Get room details by roomId
    * @param {string} roomId 
    */
-  async getRoom(roomId) {
-    const response = await api.get(`/rooms/${roomId}`);
+  async getRoom(roomId, { signal, initialLookup = false } = {}) {
+    const response = await api.get(`/rooms/${encodeURIComponent(roomId)}`, {
+      signal, ...(initialLookup && { timeout: setupTimeout })
+    });
     return response.data;
   },
 

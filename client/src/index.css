@@ -1,138 +1,359 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import '@fontsource/lilita-one/latin-400.css';
+@import '@fontsource-variable/nunito/index.css';
 
-@layer base {
-  html, body {
-    margin: 0;
-    padding: 0;
-    background-color: #fbf9f1;
-    color: #1b1c17;
-    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  }
+:root {
+  --ink:#211c2d;
+  --violet:#7846ee;
+  --yellow:#ffda4b;
+  --mint:#6ae6b6;
+  --cream:#fffaf0;
+  --line:3px solid var(--ink);
+  --display:'Lilita One',system-ui,sans-serif;
+  font:750 16px/1.45 'Nunito Variable',sans-serif;
+  color:var(--ink);
+  background:var(--cream);
+  -webkit-tap-highlight-color:transparent;
+}
+* { box-sizing:border-box }
+body,h1,h2,h3,p,ol { margin:0 }
+body {
+  background-image:radial-gradient(#e5dccb 1.15px, transparent 1.3px);
+  background-size:22px 22px;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+a,button,input { font:inherit; color:inherit; text-decoration:none }
+button,a { touch-action:manipulation; cursor:pointer }
+button { background:none; border:0; padding:0 }
+button:disabled { cursor:default; opacity:.6 }
+:focus-visible { outline:3px solid #5021bb; outline-offset:5px }
+svg { flex:none }
+.lucide { stroke-width:2.5 }
+h1,h2,h3 { font:400 2.5rem/1.05 var(--display); overflow-wrap:anywhere }
+h2 { font-size:2rem }
+h3 { font-size:1.3rem }
+.shell { min-height:100vh; min-height:100svh; display:flex; flex-direction:column }
+header,nav,.brand,.control,.btn,.actions,footer,.row,.icon,.resume,.eyebrow,.demoStep,.demoStep span,.example,.exampleWord,.tiles,.tile { display:flex; align-items:center; justify-content:center; gap:10px }
+header,.row { justify-content:space-between }
+header { margin:0 auto; width:min(94%,1340px); padding:24px 14px }
+.brand { font:400 2rem/1 var(--display); letter-spacing:-1px }
+.brand img { transition:transform .18s }
+.brand:hover img { transform:rotate(12deg) }
+nav { gap:15px }
+.control,.btn {
+  border:var(--line); border-radius:17px; box-shadow:0 5px 0 var(--ink);
+  transition:transform .14s,box-shadow .14s,background-color .14s;
+  min-height:58px; padding:8px 22px; font:400 1.42rem/1.1 var(--display); background:white;
+}
+.control { border-width:2.5px; min-height:46px; border-radius:24px; padding:0 17px; box-shadow:0 3px var(--ink); font:900 16px 'Nunito Variable',sans-serif; gap:8px }
+.control:first-child,.control.haptics { width:46px; padding:0 }
+.control svg { width:21px }
+.violet { background:var(--violet); color:white }
+.gold { background:var(--yellow) }
+.lilac { background:#ba9aff }
+.mint { background:var(--mint) }
+.btn svg { stroke-width:3 }
+@media(hover:hover) {
+  .btn:not(:disabled):hover,.control:hover { transform:translateY(-2px); box-shadow:0 7px var(--ink) }
+  .control:hover { box-shadow:0 5px var(--ink); background:#eee6ff }
+}
+.btn:not(:disabled):active,.control:active { transform:translateY(3px); box-shadow:0 1px var(--ink) }
+main { flex:1; display:grid; justify-items:center; align-content:center; padding:24px 16px 42px; grid-template-columns:minmax(0,1fr) }
+footer { padding:16px 0 25px; font-size:14px; color:#685f71; gap:5px }
+footer svg { color:var(--ink) }
+.mobile { display:none }
+.hero { width:min(1120px,100%); position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; isolation:isolate }
+.eyebrow { background:#c1f7de; border:2px solid; border-radius:30px; padding:6px 15px; font-size:13px; font-weight:1000; letter-spacing:1.1px; text-transform:uppercase; gap:7px; transform:rotate(-2deg) }
+.hero h1 {
+  font-size:clamp(74px,12.3vw,153px); line-height:1.12; letter-spacing:-.04em;
+  transform:rotate(-2deg); margin:12px 0 21px; white-space:nowrap;
+  --s:.073em;
+  -webkit-text-stroke:var(--s) var(--ink);
+  paint-order:stroke fill;
+  filter:drop-shadow(0 .048em 0 var(--ink));
+}
+.hero h1 span { color:#9664ff; paint-order:stroke fill }
+.hero h1 span+span { color:var(--yellow) }
+.tagline { font-size:clamp(17px,1.65vw,22px); font-weight:850; letter-spacing:-.45px; text-wrap:balance }
+.stage { width:100%; display:grid; place-items:center; position:relative; margin:clamp(38px,6vh,72px) 0 clamp(28px,4vh,46px) }
+.buddy { position:absolute; width:22.5%; bottom:-12%; overflow:visible; z-index:-1; animation:bob 5s ease-in-out infinite }
+.left { left:-1% }
+.right { right:-1%; animation-delay:-2.3s }
+@keyframes bob { 50% { transform:translateY(-7px) rotate(2deg) } }
+.example { gap:clamp(10px,1.4vw,18px) }
+.curved { width:clamp(40px,5vw,72px) }
+.tiles { gap:clamp(5px,.7vw,9px) }
+.tile {
+  height:1.12em; width:1.08em; font:400 clamp(32px,4.25vw,54px)/1 var(--display);
+  border:var(--line); border-radius:.22em; box-shadow:0 .085em 0; padding-bottom:.035em;
+  animation:pop .24s ease-out;
+}
+.tile:not(.gold,.lilac,.mint) { background:white }
+.tile.gold { background:#ffdf64 }
+.demoStep { margin:17px auto 0; min-height:44px; font-weight:900; padding:2px 10px; gap:8px }
+.demoStep span { gap:5px; background:#eee5ff; border:2px solid var(--ink); border-radius:10px; padding:3px 9px; font-size:15px; box-shadow:0 2px }
+.shiftExample:hover .demoStep span { background:#d6c1ff }
+.shiftExample:active .demoStep { transform:translateY(2px) }
+.actions { width:min(100%,538px); gap:22px }
+.actions .btn { width:50%; min-height:72px; font-size:1.66rem; border-radius:19px; box-shadow:0 6px var(--ink); padding:8px }
+.actions .btn svg { width:27px; height:27px }
+.resume { margin-top:25px; font-weight:900; text-decoration:underline; text-underline-offset:4px }
+.doodles { position:absolute; inset:0; z-index:-1; pointer-events:none }
+.doodles svg { position:absolute; overflow:visible }
+.spark1 { width:4%; left:6%; top:14%; fill:var(--yellow); transform:rotate(8deg) }
+.spark2 { width:2.2%; left:10%; top:10%; fill:#fc8caf }
+.spark3 { width:3.4%; right:16%; bottom:0; fill:#a680ff; transform:rotate(9deg) }
+.spark4 { width:1.6%; right:14%; bottom:7%; fill:var(--mint) }
+.spring { width:11%; left:12%; bottom:-4%; transform:rotate(-7deg) }
+.bolt { width:5%; right:6%; top:5%; transform:rotate(12deg) }
+@keyframes pop { from { opacity:.5; transform:translateY(-5px) scale(.92) } 70% { transform:scale(1.055) } }
+@media(max-width:960px) {
+  .buddy { width:22%; bottom:7% }
+  .stage { margin:45px 0 32px }
+  .actions { width:min(470px,100%) }
+  .actions .btn { min-height:63px; font-size:1.47rem }
+  .spring { left:5% }
+  .spark3 { right:7% }
+  .spark4 { right:5% }
+}
+@media(max-width:720px) {
+  header { padding:14px 0; width:calc(100% - 32px) }
+  .brand { font-size:1.6rem; gap:6px }
+  .brand img { width:36px; height:36px }
+  nav { gap:9px }
+  .control,.control:first-child,.control.haptics { min-height:43px; width:43px; padding:0; border-width:2px }
+  .control span,.spring { display:none }
+  main { padding:18px 15px 32px }
+  footer { font-size:13px; padding:12px 0 18px }
+  .hero { width:min(470px,100%); padding-top:clamp(85px,25vw,124px) }
+  .hero h1 { font-size:min(15.9vw,78px); margin:6px 0 15px; --s:.086em }
+  .eyebrow { position:absolute; top:min(13vw,68px); font-size:11px; letter-spacing:.6px; padding:4px 10px; gap:5px }
+  .eyebrow svg { width:15px }
+  .mobile { display:block }
+  .tagline { font-size:18px; line-height:1.32 }
+  .stage { position:static; margin:29px 0 22px }
+  .buddy { top:0; bottom:auto; width:31% }
+  .left { left:0 }
+  .right { right:0 }
+  .spark1 { top:2%; left:32%; width:6% }
+  .spark2 { top:0; left:39%; width:3.5% }
+  .bolt { top:0; right:32%; width:5.5% }
+  .spark3 { top:41%; right:2%; width:6% }
+  .spark4 { top:45%; left:4%; width:4%; fill:#ff90b1 }
+  .tile { font-size:min(8.35vw,41px); border-width:2px; height:1.25em; width:1.1em }
+  .tiles { gap:4px }
+  .example { gap:1.7vw }
+  .curved { width:min(9vw,45px) }
+  .demoStep { margin-top:12px; font-size:15px }
+  .actions { flex-direction:column; gap:16px; width:min(340px,96%) }
+  .actions .btn { width:100%; min-height:57px; border-radius:16px; box-shadow:0 4px var(--ink) }
+  .actions .btn svg { width:23px }
 }
 
-/* Neo-Brutalist UI Utility Classes */
-.neo-box {
-  border: 3px solid #111111;
-  box-shadow: 4px 4px 0px #111111;
+.panel {
+  background:#fff; color:var(--ink); border:var(--line); box-shadow:5px 6px var(--ink); border-radius:26px;
+  width:min(100%,474px); padding:clamp(20px,4vw,34px); display:flex; flex-direction:column; gap:20px;
+  overflow-wrap:anywhere; animation:pop .22s ease-out;
 }
-
-.neo-box-sm {
-  border: 2px solid #111111;
-  box-shadow: 2px 2px 0px #111111;
+.center,.playArea { text-align:center }
+.panel h1+p { margin-top:9px; color:#655b71; text-wrap:pretty }
+.panel h1 { font-size:clamp(32px,7vw,42px) }
+.panel strong,.panel label { font-weight:950 }
+.back,.icon,.swap,.connection,.clock { display:inline-flex; align-items:center; justify-content:center; gap:7px }
+.back { width:fit-content; min-height:42px; color:#5c33ba; font-size:15px; font-weight:950 }
+.back:hover,.icon:hover { color:var(--violet); text-decoration:underline }
+.panel>.back:first-child { margin:-12px 0 -10px }
+.panel>.back:last-child { align-self:center }
+input:not([type=checkbox]) {
+  width:100%; padding:11px 14px; margin-top:7px; background:#fffdf8; border:2px solid;
+  border-radius:13px; font-size:18px; font-weight:850; min-height:50px;
 }
-
-.neo-box-lg {
-  border: 4px solid #111111;
-  box-shadow: 6px 6px 0px #111111;
+input:not([type=checkbox]):focus { outline:3px solid #d8c5ff; outline-offset:1px }
+input.wordField:not([type=checkbox]) { font:400 32px var(--display); text-align:center; letter-spacing:.18em; padding-left:calc(14px + .18em); background:#f5f0ff }
+.avatars,.presets,.players,.reactions { display:flex; justify-content:space-between; align-items:center; gap:6px }
+.avatars { margin:-8px 0 }
+.avatars button,.presets button,.reactions>button { flex:1; height:45px; border-radius:12px; font-size:24px }
+.presets { margin-top:9px }
+.presets button { background:#f5f3ef; height:39px; font-size:14px; font-weight:950 }
+.avatars button[aria-pressed=true],.presets button[aria-pressed=true] { box-shadow:inset 0 0 0 2px; background:var(--yellow) }
+.avatars button:hover,.presets button:hover { background:#e8dbff }
+.notice,.connection { border-radius:12px; background:#ffe6eb; padding:9px 13px; color:#93223f; font-size:15px; font-weight:850 }
+.connection { margin-bottom:14px; background:#ffedb2; color:var(--ink); border:2px solid }
+.codeBox { padding:18px; background:#f5f0ff; border:2px dashed #9474d8; border-radius:18px; font-weight:950 }
+.codeBox button { display:flex; margin:0 auto; align-items:center; gap:12px; letter-spacing:.08em; font:400 clamp(32px,9vw,48px) var(--display) }
+.codeBox input:not([type=checkbox]) { font-size:16px; min-height:42px; padding:6px 8px; text-align:center; border-color:#d4c4fa }
+.count,.medal { align-self:center; display:grid; place-items:center; font:400 64px var(--display); background:var(--yellow); width:130px; height:130px; border:var(--line); border-radius:50%; box-shadow:0 5px; animation:pop .22s }
+.medal { width:86px; height:86px }
+.chain { font:400 clamp(18px,4vw,24px) var(--display); text-align:center; background:#f3edff; padding:13px 4px; border-radius:13px }
+.chain b { color:#6b26de; font-weight:400 }
+.swap { font-size:15px }
+.swap input { width:21px; height:21px; accent-color:var(--violet) }
+.result .row .btn { flex:1; padding:4px 6px }
+dialog.panel { display:none; max-width:calc(100% - 36px); margin:auto; max-height:88dvh; overscroll-behavior:contain }
+dialog[open].panel { display:flex }
+dialog::backdrop { background:#201a36a8; backdrop-filter:blur(4px) }
+body:has(dialog[open]) { overflow:hidden }
+.icon { width:44px; height:44px; margin-right:-8px }
+.rules { padding:0; list-style:none; counter-reset:step }
+.rules li { position:relative; padding-left:48px; margin-bottom:17px }
+.rules li:last-child { margin:0 }
+.rules li:before { counter-increment:step; content:counter(step); position:absolute; left:0; top:0; background:var(--yellow); border:2px solid; width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font:20px var(--display) }
+.rules li:nth-child(2):before { background:#c2a9ff }
+.rules li:nth-child(3):before { background:var(--mint) }
+.rules strong { display:block; font-size:18px }
+.match { width:min(100%,565px); gap:12px; padding:14px 26px 19px }
+.stats,.clock { font-weight:950; font-size:15px; font-variant-numeric:tabular-nums }
+.stats .back { color:#952c51 }
+.players { gap:12px }
+.players>div { display:flex; align-items:center; gap:7px; padding:7px 12px; border:2px solid #e4e0e7; border-radius:15px; min-width:0; flex:1 }
+.players>div { position:relative; transition:background-color .22s,border-color .22s }
+.players .active { border-color:var(--ink); background:#efe6ff; animation:turnGlow .65s ease-out }
+.players .active .mascot { animation:cheer .46s ease-out }
+.players strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.players .mascot { font-size:22px }
+.players i { width:10px; height:10px; border-radius:50%; background:#bbb; flex:none; margin-left:auto }
+.players .connected { background:#2abd83; border:1px solid #116547 }
+@keyframes turnGlow {
+  30% { box-shadow:0 0 0 4px #b698ff88 }
+  100% { box-shadow:0 0 0 8px transparent }
 }
-
-.neo-btn {
-  border: 3px solid #111111;
-  box-shadow: 4px 4px 0px #111111;
-  transition: all 0.1s ease-in-out;
+@keyframes cheer {
+  35% { transform:translateY(-5px) rotate(-13deg) scale(1.2) }
+  65% { transform:rotate(8deg) }
 }
-
-.neo-btn:active {
-  transform: translate(3px, 3px);
-  box-shadow: 0px 0px 0px #111111;
+.turnHeading { display:flex; justify-content:center }
+.turnHeading span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 3px 2px; animation:passTurn .36s ease-out }
+.turnIn { color:#6031ca; --from:-16px }
+.turnOut { --from:16px }
+@keyframes passTurn {
+  from { opacity:.2; transform:translateX(var(--from)) scale(.88) }
+  60% { transform:scale(1.05) }
 }
-
-.neo-btn-sm {
-  border: 2px solid #111111;
-  box-shadow: 2px 2px 0px #111111;
-  transition: all 0.1s ease-in-out;
+.board.rejected { animation:retryWord .28s ease-out }
+@keyframes retryWord {
+  20%,60% { transform:translateX(-4px) }
+  40%,80% { transform:translateX(4px) }
 }
-
-.neo-btn-sm:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px #111111;
+.goal { justify-content:center; font-size:14px; margin:9px auto 17px; flex-wrap:wrap }
+.goal strong { margin-left:4px; font:400 20px var(--display); letter-spacing:1px; padding:3px 6px; border-radius:6px }
+.board { gap:10px; margin:20px 0 16px }
+.board .tile { font-size:clamp(45px,13vw,57px); width:1.25em; height:1.3em; opacity:1; transition:transform .12s }
+.board .tile[aria-pressed=true] { transform:translateY(-5px); box-shadow:0 6px }
+.hint { font-weight:850; min-height:26px; font-size:15px }
+.bad { color:#ae1848 }
+.keyboard { margin-top:12px }
+.keyboard>div { display:flex; gap:5px; justify-content:center; margin-bottom:7px }
+.keyboard>div button { display:grid; place-items:center; border:1.8px solid; border-radius:9px; box-shadow:0 2px; height:45px; width:9.1%; font-weight:1000; font-size:18px; background:#f7f4ee; touch-action:manipulation }
+.keyboard>div button:enabled:active { background:var(--yellow); transform:translateY(2px); box-shadow:none }
+.keyboard[aria-disabled=true]>div button { background:#eeeaf1; color:#776f82; opacity:1; box-shadow:0 2px #cbc6d2; border-color:#cbc6d2 }
+.keyboard[aria-disabled=true] .btn { background:#eeeaf1; color:#655b71; border-color:#cbc6d2; box-shadow:0 4px #cbc6d2; opacity:1 }
+.keyboard .btn { width:100%; margin:17px 0 8px; min-height:52px }
+.reactions { gap:2px }
+.reactions>button,.emojiGrid button { display:grid; place-items:center; transition:transform .12s }
+.reactions .moreReactions { color:#6734c6; background:#f2edff }
+.emojiGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
+.emojiGrid button { border-radius:14px; background:#f8f5ff; font-size:30px; height:58px }
+@media(hover:hover) {
+  .reactions>button:enabled:hover,.emojiGrid button:hover { background:#e8dbff; transform:translateY(-2px) }
 }
-
-/* Interactive Letter Tile */
-.letter-tile {
-  aspect-ratio: 1 / 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  text-transform: uppercase;
-  border-radius: 0.75rem;
-  border: 3px solid #111111;
-  box-shadow: 3px 3px 0px #111111;
-  transition: all 0.15s ease-in-out;
-  user-select: none;
+.reactions>button:enabled:active,.emojiGrid button:active { transform:scale(.84) }
+.players { --sticker:84px }
+.players strong { transition:margin-left .16s ease-out }
+.players>div:has(.reactionBadge) strong { margin-left:calc(var(--sticker) - 48px) }
+.reactionSlot {
+  pointer-events:none; position:absolute; left:-7px; top:50%; transform:translateY(-50%); z-index:1;
+  width:var(--sticker); font-size:calc(var(--sticker) * .68); line-height:1;
 }
-
-.letter-tile-idle {
-  background-color: #ffffff;
-  color: #111111;
+.reactionBadge {
+  position:relative; display:grid; place-items:center; aspect-ratio:1;
+  background:#ffea92; border:var(--line); border-radius:50%;
+  box-shadow:0 4px var(--ink),inset 0 0 0 4px #ffffffa8;
+  animation:reactPop 2.4s ease-out both;
 }
-
-.letter-tile-active {
-  background-color: #ffe17b;
-  color: #231b00;
-  transform: translateY(-4px);
-  box-shadow: 4px 4px 0px #111111;
+.players>div:first-child .reactionBadge { background:#96f4cd }
+.reactionFace { white-space:nowrap; animation:reactWiggle 1.45s .22s ease-in-out }
+.reactionStars { position:absolute; inset:-3px; width:var(--sticker); overflow:visible }
+.reactionStars path {
+  transform-box:fill-box; transform-origin:center;
+  animation:starTwinkle .72s .12s ease-out both;
 }
-
-.letter-tile-filled {
-  background-color: #eae8e0;
-  color: #111111;
+.reactionStars path:nth-child(2) { animation-delay:.25s }
+.reactionStars .reactionRays { transform-origin:bottom left; animation:rayFlash .62s .12s both }
+@keyframes reactPop {
+  0% { opacity:0; transform:translateY(12px) scale(.25) rotate(-20deg) }
+  9% { opacity:1; transform:translateY(-3px) scale(var(--pop-scale,1.16)) rotate(6deg) }
+  15% { transform:scale(.94) rotate(-4deg) }
+  23%,85% { opacity:1; transform:scale(1) }
+  91% { transform:scale(1.05) rotate(-4deg) }
+  100% { opacity:0; transform:translateY(-6px) scale(.3) rotate(12deg) }
 }
-
-.letter-tile-target {
-  background-color: #a0f973;
-  color: #072100;
+@keyframes reactWiggle {
+  16%,64% { transform:rotate(-10deg) scale(1.09) }
+  32%,80% { transform:rotate(8deg) }
+  46% { transform:rotate(0) }
 }
-
-.letter-tile-shifted {
-  background-color: #f45bd7;
-  color: #3a0032;
-  transform: translateY(-4px);
-  box-shadow: 4px 4px 0px #111111;
+@keyframes starTwinkle {
+  0% { transform:scale(0) rotate(-45deg) }
+  45% { transform:scale(1.35) rotate(12deg) }
+  100% { transform:scale(1) }
 }
-
-/* Hide scrollbar for clean UI */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+@keyframes rayFlash {
+  0% { opacity:0; transform:scale(.2) }
+  35% { opacity:1; transform:scale(1) }
+  100% { opacity:0; transform:translate(7px,-7px) scale(1.15) }
 }
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.visuallyHidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.history { border-top:2px dashed #ded9e4; text-align:left }
+summary { cursor:pointer; padding:13px 0 4px; font-weight:950 }
+.history ol { padding:0; max-height:230px; overflow:auto }
+.history li { display:grid; grid-template-columns:1fr 2fr 3fr; gap:7px; padding:7px 0; align-items:center; font-size:14px }
+.history li>span:last-child { text-align:right }
+.history strong { font:400 20px var(--display); letter-spacing:1px }
+.history strong span { border-radius:4px; padding:0 1px }
+@media(max-width:540px) {
+  .panel { gap:15px; padding:20px 17px 24px; border-radius:21px; box-shadow:3px 4px }
+  .avatars { display:grid; grid-template-columns:repeat(4,1fr); gap:1px }
+  .avatars button { height:41px }
+  .match { padding:6px 10px 11px; width:calc(100% + 14px); gap:9px; box-shadow:0 4px }
+  main:has(.match) { padding-top:5px; align-content:start }
+  .stats,.stats .back { font-size:14px }
+  .players>div { padding:4px 7px; font-size:15px }
+  .goal { gap:6px; margin:5px 0 12px; font-size:13px }
+  .goal strong { font-size:18px; margin:0; padding:3px }
+  .playArea h2 { font-size:26px }
+  .board { margin:16px 0 13px }
+  .hint { font-size:14px }
+  .keyboard { margin:6px -5px 0 }
+  .keyboard>div { gap:3px }
+  .keyboard>div button { width:9%; border-radius:7px; font-size:17px; border-width:1.5px; height:clamp(39px,5.9svh,49px) }
+  .keyboard .btn { min-height:48px; margin:14px auto 7px; width:97% }
+  .reactions>button { font-size:22px; height:42px }
+  .players { --sticker:clamp(62px,18vw,72px) }
+  .players>div:has(.reactionBadge) strong { margin-left:calc(var(--sticker) - 41px) }
+  summary { padding-top:10px }
 }
-
-/* Realtime Reactions Pop Up & Vanish Fade Animation */
-@keyframes popUpVanish {
-  0% {
-    opacity: 0;
-    transform: translateY(18px) scale(0.35);
-    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  22% {
-    opacity: 1;
-    transform: translateY(-4px) scale(1.08);
-    animation-timing-function: ease-out;
-  }
-  32% {
-    opacity: 1;
-    transform: translateY(0px) scale(1);
-  }
-  38% {
-    opacity: 1;
-    transform: translateY(0px) scale(1);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-24px) scale(0.88);
-  }
+@media(max-width:360px) {
+  header:has(.haptics) .brand { font-size:1.35rem; gap:3px }
+  header:has(.haptics) nav { gap:5px }
+  .goal { gap:3px }
+  .tagline { font-size:16px }
+  .tiles { gap:3px }
+  .board { gap:8px }
+  .hero h1 { font-size:15vw }
+  .keyboard>div { gap:2px }
+  .hint,.stats,.stats .back { font-size:13px }
 }
-
-.animate-pop-up-down,
-.animate-pop-up-vanish {
-  animation: popUpVanish 2.4s forwards;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
+@media(max-height:700px) and (max-width:540px) {
+  .shell:has(.match) header { padding-block:8px }
+  .match { gap:5px; padding-block:2px 7px }
+  .players { --sticker:58px; --pop-scale:1.08 }
+  .reactionSlot { top:calc(50% - 3px) }
+  .board { margin:12px 0 10px }
+  .board .tile { font-size:41px }
+  .goal { margin:3px 0 9px }
+  .hint { min-height:20px }
+  .keyboard>div button { height:37px }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none!important; transition:none!important }
+  .reactionRays { display:none }
 }

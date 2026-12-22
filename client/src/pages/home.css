@@ -1,0 +1,155 @@
+main.homeMain { display:block; padding:0; justify-items:normal }
+.landing { width:100%; --lavender:#e9dfff; --seafoam:#d1f7e8; overflow:clip }
+.heroWrap {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:min(900px,calc(100svh - 94px)); padding:28px 16px 0;
+}
+.heroWrap .hero { margin-block:auto }
+.landing .peek {
+  display:flex; align-items:center; justify-content:center; gap:6px; min-height:48px;
+  margin:clamp(22px,5vh,60px) 0 14px; font-weight:900; color:#564b68;
+}
+.peek svg { transition:translate .18s }
+.peek:hover svg { translate:0 3px }
+.landing h2 { font-size:clamp(40px,5vw,62px); letter-spacing:-.025em }
+.landingWidth { width:min(1080px,90%); margin:auto; padding-block:clamp(50px,6.2vw,92px) }
+.landingWidth p,.teamPlay p { color:#484158; font-size:17px; line-height:1.55; text-wrap:pretty }
+.mobilePlay { display:none }
+@media(prefers-reduced-motion:no-preference) {
+  html:has(.homeMain) { scroll-behavior:smooth }
+}
+
+/* Small, silent word ladder in the hero */
+.heroWrap .stage { grid-template-columns:minmax(0,1fr) }
+.demo,.demoStep { position:relative }
+.demo { width:100%; container-type:inline-size }
+.shiftExample { display:block; border-radius:14px; margin:auto }
+.shiftExample .demoStep { width:fit-content; margin-inline:auto; padding:0 2px }
+.demoStep span { min-width:80px; font-variant-numeric:tabular-nums }
+.demoCursor {
+  position:absolute; pointer-events:none; width:36px; height:42px; top:18px; left:calc(100% - 13px);
+  transform-origin:30% 28%; filter:drop-shadow(1px 2px 0 var(--ink)); animation:nudge 2.35s ease-in-out infinite;
+}
+.clickRays { animation:rays 2.35s ease-in-out infinite }
+@keyframes nudge {
+  0%,65%,100% { transform:translate(6px,4px) rotate(-9deg) }
+  14%,42% { transform:translate(-1px,-2px) rotate(3deg) scale(.93) }
+  27% { transform:translate(3px,3px) rotate(-12deg) }
+}
+@keyframes rays {
+  0%,8%,24%,33%,54%,100% { opacity:0 }
+  14%,42% { opacity:1 }
+}
+.playToggle {
+  position:absolute; bottom:0; left:calc(50% - 133px); width:44px; height:44px;
+  display:grid; place-items:center; color:#655576; border-radius:50%;
+}
+.playToggle svg { width:15px; height:15px; fill:currentColor }
+.playToggle:hover { color:var(--violet); background:#edddff }
+.landing .tile { animation:flipIn .4s cubic-bezier(.15,.7,.25,1.2) }
+@keyframes flipIn {
+  from { transform:perspective(180px) rotateX(-74deg); opacity:.6 }
+  65% { transform:translateY(-3px) scale(1.06) }
+}
+
+/* Illustrated rules */
+.howBand,.questionBand { border-block:var(--line); text-align:center }
+.howBand { background:var(--lavender) }
+.steps {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:5%; list-style:none; padding:0;
+  margin-top:clamp(30px,4vw,53px);
+}
+.steps li { position:relative }
+.stepArt { width:min(70%,174px); overflow:visible; transition:transform .25s }
+.stepArt text { font:400 47px var(--display) }
+.steps li:hover .stepArt { transform:rotate(-4deg) translateY(-5px) }
+.steps h3 { display:flex; align-items:center; justify-content:center; gap:10px; font-size:28px; margin:15px 0 10px }
+.steps h3 span {
+  display:grid; place-items:center; font-size:19px; width:31px; height:31px;
+  border-radius:10px; border:2px solid; box-shadow:0 2px; background:#ff9abd; transform:rotate(-6deg);
+}
+.steps li:nth-child(2) h3 span { background:var(--yellow); transform:rotate(5deg) }
+.steps li:nth-child(3) h3 span { background:var(--mint) }
+.steps p { max-width:285px; margin:auto; font-size:16px; text-wrap:balance }
+.stepTrail { width:37%; position:absolute; left:90%; top:14% }
+.steps li:nth-child(2) .stepTrail { transform:scaleY(-1); top:23% }
+
+/* Questions and final invitation */
+.questionBand { background:var(--seafoam); border-top:0 }
+.questionBand .landingWidth { max-width:760px }
+.questionBand h2 { margin-bottom:32px }
+.questionBand details { text-align:left; border-top:2px solid var(--ink) }
+.questionBand details:last-child { border-bottom:2px solid var(--ink) }
+.questionBand summary {
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  list-style:none; font-size:20px; line-height:1.3; padding:20px 4px;
+}
+.questionBand summary::-webkit-details-marker { display:none }
+.questionBand summary svg { transition:transform .2s }
+.questionBand details[open] svg { transform:rotate(45deg) }
+.questionBand details :is(p,ol) { margin:-6px 36px 22px 4px }
+.questionBand ol { padding-left:1.4em; overflow-wrap:anywhere }
+.questionBand li + li { margin-top:8px }
+.questionBand li::marker,.questionBand strong { font-weight:950 }
+.teamPlay { text-align:center; padding:clamp(50px,6.2vw,88px) 16px 58px }
+.teamPlay p { margin:13px auto 29px; max-width:405px; text-wrap:balance }
+.teamPlay .actions { margin:auto }
+.teamArt { width:min(410px,100%); position:relative; margin:0 auto 15px; display:grid; place-items:center; aspect-ratio:3.1 }
+.teamArt .buddy { width:32%; bottom:0; z-index:auto }
+.cheers { display:flex; gap:2px; align-items:center }
+.cheers button { display:grid; place-items:center; font-size:26px; width:42px; height:44px; transition:transform .2s }
+.cheers button:hover { transform:translateY(-5px) rotate(-10deg) }
+.cheers button:nth-child(2) { margin-top:-26px }
+.cheerEmoji { position:absolute; top:5%; font-size:32px; pointer-events:none; animation:sendCheer 1.2s both }
+@keyframes sendCheer {
+  from { transform:translateY(12px) scale(.65) }
+  35% { transform:translateY(-18px) rotate(9deg) scale(1.2) }
+  to { transform:translateY(-44px); opacity:0 }
+}
+@media(min-width:961px) and (max-height:780px) {
+  .heroWrap { padding-top:19px }
+  .landing .peek { margin:14px 0 8px }
+}
+@media(max-width:960px) {
+  .steps { gap:3% }
+  .steps h3 { font-size:24px; gap:7px }
+  .stepTrail { left:92%; width:28%; top:17% }
+}
+@media(max-width:720px) {
+  .heroWrap { min-height:min(770px,calc(100svh - 71px)); padding:24px 15px 0 }
+  .heroWrap .stage { margin-bottom:27px }
+  .demo .tile { font-size:min(8.9cqw,41px) }
+  .demo .example { gap:1.7cqw }
+  .demo .curved { width:min(9cqw,45px) }
+  .landing .peek { margin:17px 0 10px; font-size:15px }
+  .demoCursor { width:32px; height:37px }
+  .playToggle { left:calc(50% - 123px) }
+  .landingWidth { max-width:500px; padding:47px 0 }
+  .steps { grid-template-columns:1fr; gap:26px; text-align:left }
+  .steps li { display:flex; align-items:center; gap:4% }
+  .stepArt { width:28%; flex:none }
+  .stepTrail { display:none }
+  .steps h3 { justify-content:start; margin:0 0 8px }
+  .steps h3 span { font-size:16px; width:25px; height:25px; border-radius:8px }
+  .steps p { margin:0; max-width:100%; text-wrap:pretty; font-size:15px; line-height:1.45 }
+  .questionBand h2 { margin-bottom:25px }
+  .questionBand summary { font-size:17px; padding:17px 0 }
+  .questionBand details :is(p,ol) { font-size:15px; margin:0 19px 18px 0 }
+  .teamPlay { padding-bottom:38px }
+  .teamArt .buddy { top:auto; bottom:0 }
+  .cheers button { width:clamp(33px,10vw,42px); font-size:23px }
+  .mobilePlay {
+    position:fixed; z-index:4; bottom:0; left:0; right:0; display:flex; justify-content:center;
+    background:var(--cream); border-top:2px solid; padding:10px 12px calc(14px + env(safe-area-inset-bottom));
+    animation:showLinks .22s ease-out;
+  }
+  .mobilePlay .actions { flex-direction:row; width:min(100%,470px); gap:10px }
+  .mobilePlay .btn { min-height:45px; border-width:2px; border-radius:13px; font-size:clamp(16px,4.6vw,20px); gap:6px; padding:6px; white-space:nowrap }
+  .mobilePlay .btn svg { width:18px }
+  .landing :is(summary,button,a) { scroll-margin-bottom:calc(88px + env(safe-area-inset-bottom)) }
+  @keyframes showLinks { from { transform:translateY(100%) } }
+}
+@media(prefers-reduced-motion:reduce) {
+  .demoCursor { display:none }
+  .cheerEmoji { display:none }
+}

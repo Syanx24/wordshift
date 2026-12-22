@@ -40,7 +40,7 @@ async function runPhase3Tests() {
 
   let mongod;
   try {
-    mongod = await MongoMemoryServer.create();
+    mongod = await MongoMemoryServer.create({ instance: { launchTimeout: 30000 } });
     const uri = mongod.getUri();
     await mongoose.connect(uri);
     console.log(' Connected to in-memory test database');
@@ -87,7 +87,7 @@ async function runPhase3Tests() {
     console.log(` Created Room ${room.roomId} by ${room.player1.name}. Target word is null. PASSED`);
 
     const roomId = room.roomId;
-    const player1Id = room.player1.playerId;
+    const player1Id = resCreate.body.playerId;
 
     // ----------------------------------------------------
     // TEST 3: Room Joining — Player 2 Word Ownership
@@ -119,7 +119,7 @@ async function runPhase3Tests() {
 
     console.assert(resJoin.statusCode === 200, `Expected 200, got ${resJoin.statusCode}`);
     const joinedRoom = resJoin.body.room;
-    const player2Id = joinedRoom.player2.playerId;
+    const player2Id = resJoin.body.playerId;
     console.assert(joinedRoom.targetWord === 'KITE', 'Target word must be KITE');
     console.assert(joinedRoom.status === 'ready_to_start', 'Status must transition to ready_to_start');
     console.log(` Bob joined as Player 2 with target word KITE. Status: ${joinedRoom.status}. PASSED`);
@@ -128,6 +128,7 @@ async function runPhase3Tests() {
     // TEST 4: Game Start
     // ----------------------------------------------------
     console.log('\n--- TEST 4: Game Start ---');
+    await new Promise(resolve => setTimeout(resolve, Math.max(0, joinedRoom.startsAt - Date.now() + 50)));
     const reqStart = { params: { roomId } };
     const resStart = createMockRes();
     await roomController.startGame(reqStart, resStart);
@@ -170,10 +171,10 @@ async function runPhase3Tests() {
     }
 
     console.assert(currentGameState.status === 'completed', 'Game must be marked completed');
-    console.assert(currentGameState.winner === 'player2', 'Player 2 should be the winner');
-    console.assert(currentGameState.winnerName === 'Bob', 'Winner name must be Bob');
+    console.assert(currentGameState.winner === 'both', 'Shared victory');
+    console.assert(currentGameState.winnerName === 'Alice & Bob', 'Both names must be shown');
     console.assert(currentGameState.totalMoves === 8, 'Total moves must be 8');
-    console.log(' Victory reached! Bob (Player 2) is the winner. Total moves: 8. PASSED');
+    console.log(' Shared victory in eight moves. PASSED');
 
     // ----------------------------------------------------
     // TEST 6: Rematch with Mutual Confirmation & Role Swap

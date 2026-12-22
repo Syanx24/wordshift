@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { isHapticsEnabled, setHapticsEnabled, supportsHaptics, vibrate } from './haptics.js';
+
+test('vibration is optional, independent of sound and silent in the background', () => {
+  const calls = [];
+  globalThis.document = { hidden: false };
+  assert.equal(supportsHaptics(), false);
+  assert.doesNotThrow(() => vibrate('turn'));
+  navigator.vibrate = value => calls.push(value);
+  assert.equal(supportsHaptics(), true);
+  vibrate('tap');
+  vibrate('move');
+  vibrate('turn');
+  vibrate('invalid');
+  vibrate('reaction');
+  vibrate('win');
+  assert.equal(calls.length, 6);
+  assert.notDeepEqual(calls[1], calls[2]);
+  setHapticsEnabled(false);
+  assert.equal(isHapticsEnabled(), false);
+  assert.equal(calls.at(-1), 0);
+  vibrate('turn');
+  assert.equal(calls.length, 7);
+  setHapticsEnabled(true);
+  assert.deepEqual(calls.at(-1), calls[2]);
+  document.hidden = true;
+  vibrate('win');
+  assert.equal(calls.length, 8);
+  document.hidden = false;
+  navigator.vibrate = () => { throw new Error('Blocked'); };
+  assert.doesNotThrow(() => vibrate('move'));
+  delete navigator.vibrate;
+  delete globalThis.document;
+});

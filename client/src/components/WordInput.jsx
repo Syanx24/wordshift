@@ -1,207 +1,131 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, AlertCircle, CheckCircle2, CornerDownLeft, Sparkles } from 'lucide-react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { ArrowRight, Delete, LockKeyhole } from 'lucide-react';
+import { playSound } from '../utils/sound';
+import { vibrate } from '../utils/haptics';
 
-export default function WordInput({
-  currentWord = '----',
-  targetWord = '----',
-  isMyTurn = false,
-  opponentName = 'Opponent',
-  onSubmitMove,
-  isSubmitting = false,
-  serverError = null
-}) {
-  const [inputVal, setInputVal] = useState('');
-  const [localError, setLocalError] = useState(null);
-  const inputRef = useRef(null);
+export default function WordInput({ game, mine, partner }) {
+  const { room, pending, error, send, clearError, link } = game;
+  const word = room.currentWord;
+  const board = useRef(null);
+  const [selected, select] = useState(null);
+  const [draft, setDraft] = useState(word);
+  const [typing, setTyping] = useState('');
+  const [local, setLocal] = useState('');
+  const changed = [...draft].filter((c, i) => c !== word[i]).length;
+  const enabled = mine && !pending && link !== 'offline';
 
-  // Auto focus input when turn becomes active
-  useEffect(() => {
-    if (isMyTurn && inputRef.current) {
-      inputRef.current.focus();
-    }
-  }, [isMyTurn]);
-
-  // Reset input and clear errors on word change
-  useEffect(() => {
-    setInputVal('');
-    setLocalError(null);
-  }, [currentWord]);
-
-  const curr = (currentWord || '----').toUpperCase();
-  const typed = inputVal.toUpperCase().padEnd(4, ' ').slice(0, 4);
-
-  // Analyze letter difference against currentWord
-  let diffCount = 0;
-  let changedIdx = -1;
-  if (inputVal.length === 4) {
-    for (let i = 0; i < 4; i++) {
-      if (inputVal[i].toUpperCase() !== curr[i]) {
-        diffCount++;
-        changedIdx = i;
-      }
-    }
+  function resetDraft() {
+    setLocal('');
+    setTyping('');
+    setDraft(word);
+    select(null);
   }
 
-  const handleInputChange = (e) => {
-    const val = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
-    setInputVal(val);
-    setLocalError(null);
-  };
+  // Keep the keyboard mounted as turns change. Only discard edits after a new word arrives.
+  useLayoutEffect(resetDraft, [word]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!isMyTurn || isSubmitting) return;
+  // Animate the committed letter only, even if two turns change the same position.
+  const initialMove = useRef(room.totalMoves);
+  const lastIndex = room.wordHistory.at(-1)?.changedIndex;
+  useLayoutEffect(() => {
+    if (room.totalMoves === initialMove.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const flip = board.current.children[lastIndex]?.animate?.([
+      { transform: 'perspective(240px) rotateX(-65deg)', backgroundColor: '#ffda4b' },
+      { transform: 'translateY(-5px) scale(1.09)', backgroundColor: '#6ae6b6', offset: 0.38 },
+      { transform: 'scale(1)', backgroundColor: '#6ae6b6', offset: 0.68 },
+      { transform: 'scale(1)', backgroundColor: 'white' }
+    ], { duration: 510, easing: 'ease-out' });
+    return () => flip?.cancel();
+  }, [room.totalMoves, lastIndex]);
 
-    if (inputVal.length !== 4) {
-      setLocalError('Word must be exactly 4 letters.');
+  function reset() {
+    clearError();
+    resetDraft();
+  }
+
+  function type(key) {
+    if (!enabled) return;
+    if (key === 'Backspace' || key === 'Escape') return reset();
+    if (!/^[A-Za-z]$/.test(key)) return;
+    clearError();
+    if (selected === null) {
+      setLocal('Select the letter you want to change first.');
       return;
     }
+    setLocal('');
+    setDraft(word.slice(0, selected) + key.toUpperCase() + word.slice(selected + 1));
+    playSound('tap');
+    vibrate('tap');
+  }
 
-    if (diffCount === 0) {
-      setLocalError('You must change exactly one letter. This is identical to the current word.');
+  function confirm() {
+    if (!enabled) return;
+    if (draft.includes(' ') || changed > 1) {
+      setLocal(draft.includes(' ') ? 'Enter four letters.' : 'Change exactly one letter.');
+      playSound('invalid');
+      vibrate('invalid');
       return;
     }
-
-    if (diffCount > 1) {
-      setLocalError(`You changed ${diffCount} letters. Only one letter may change per turn.`);
+    if (!changed || room.wordHistory.some(entry => entry.word === draft)) {
+      setLocal(changed ? draft + ' has already been used.' : 'Change one letter first.');
+      playSound('invalid');
+      vibrate('invalid');
       return;
     }
+    send('submit-word', { word: draft });
+  }
 
-    onSubmitMove(inputVal.toUpperCase());
-  };
+  useEffect(() => {
+    function press(e) {
+      if (!enabled || e.metaKey || e.altKey || e.ctrlKey || e.repeat || document.querySelector('dialog[open]')) return;
+      if (e.key === 'Enter' && (typing || e.target.closest('.board,.keyboard') || e.target === document.body)) {
+        e.preventDefault();
+        confirm();
+      }
+      else if (/^[1-4]$/.test(e.key)) { reset(); select(Number(e.key) - 1); }
+      else if (selected === null && (/^[a-z]$/i.test(e.key) || (typing && e.key === 'Backspace'))) {
+        const value = e.key === 'Backspace' ? typing.slice(0, -1) : (typing.length === 4 ? '' : typing) + e.key.toUpperCase();
+        setTyping(value);
+        setDraft(value ? value.padEnd(4, ' ') : word);
+        clearError();
+        setLocal(value.length === 4 && [...value].filter((c, i) => c !== word[i]).length !== 1
+          ? 'Change exactly one letter.' : '');
+        playSound('tap');
+      } else type(e.key);
+    }
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  });
 
-  const isWinningTarget = inputVal.toUpperCase() === (targetWord || '').toUpperCase();
-
-  return (
-    <div className="w-full max-w-md mx-auto">
-      {/* Hidden real input for accessibility & mobile keyboards */}
-      <form onSubmit={handleSubmit} className="flex flex-col items-center">
-        <input
-          ref={inputRef}
-          type="text"
-          value={inputVal}
-          onChange={handleInputChange}
-          maxLength={4}
-          disabled={!isMyTurn || isSubmitting}
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck="false"
-          className="sr-only"
-          aria-label="Enter four-letter transformation word"
-        />
-
-        {/* Tactile Letter Boxes (Clicking focuses input) */}
-        <div 
-          onClick={() => isMyTurn && inputRef.current?.focus()}
-          className={`flex items-center gap-2 sm:gap-3 cursor-text p-2 rounded-2xl transition-all duration-200 ${
-            isMyTurn 
-              ? 'ring-2 ring-brand-500/30 bg-brand-500/5' 
-              : 'opacity-60 cursor-not-allowed bg-slate-100/50 dark:bg-dark-card/30'
-          }`}
-        >
-          {[0, 1, 2, 3].map((index) => {
-            const char = inputVal[index]?.toUpperCase() || '';
-            const isDiff = char && char !== curr[index];
-            const isTargetChar = char && isWinningTarget;
-
-            return (
-              <motion.div
-                key={index}
-                whileTap={{ scale: 0.95 }}
-                className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center font-mono font-extrabold text-2xl sm:text-3xl border-2 transition-all select-none ${
-                  isTargetChar
-                    ? 'border-emerald-500 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 ring-2 ring-emerald-500/50'
-                    : isDiff
-                    ? 'border-amber-400 bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-2 ring-amber-400/40'
-                    : char
-                    ? 'border-brand-500 bg-white dark:bg-dark-card text-slate-900 dark:text-white'
-                    : 'border-slate-300 dark:border-dark-border bg-white/60 dark:bg-dark-card/50 text-slate-400 border-dashed'
-                }`}
-              >
-                {char || (isMyTurn && index === inputVal.length ? (
-                  <span className="w-0.5 h-6 bg-brand-500 animate-pulse" />
-                ) : '·')}
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Live Transformation Feedback */}
-        <div className="min-h-[26px] mt-2.5 flex items-center justify-center text-xs font-medium text-center">
-          {localError || serverError ? (
-            <motion.div 
-              initial={{ opacity: 0, y: -4 }} 
-              animate={{ opacity: 1, y: 0 }} 
-              className="text-rose-500 flex items-center gap-1.5"
-            >
-              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-              <span>{localError || serverError}</span>
-            </motion.div>
-          ) : isWinningTarget ? (
-            <motion.div 
-              initial={{ scale: 0.9 }} 
-              animate={{ scale: 1 }} 
-              className="text-emerald-500 font-bold flex items-center gap-1.5"
-            >
-              <Sparkles className="w-4 h-4 text-emerald-500 animate-spin" />
-              <span>Target word match! Submit for victory!</span>
-            </motion.div>
-          ) : inputVal.length === 4 && diffCount === 1 ? (
-            <span className="text-emerald-500 dark:text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Valid shift: Changing letter {changedIdx + 1} ({curr[changedIdx]} → {inputVal[changedIdx]})</span>
-            </span>
-          ) : inputVal.length === 4 && diffCount !== 1 ? (
-            <span className="text-amber-500">
-              {diffCount === 0 ? 'Same word: change 1 letter' : `Changed ${diffCount} letters: exactly 1 must change`}
-            </span>
-          ) : isMyTurn ? (
-            <span className="text-slate-400">Type a 4-letter English word altering 1 letter</span>
-          ) : (
-            <span className="text-slate-500 dark:text-slate-400 italic">
-              Waiting for {opponentName}'s move...
-            </span>
-          )}
-        </div>
-
-        {/* Action Button */}
-        <div className="mt-3 w-full">
-          {isMyTurn ? (
-            <button
-              type="submit"
-              disabled={inputVal.length !== 4 || diffCount !== 1 || isSubmitting}
-              className={`w-full py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-all shadow-md active:scale-98 ${
-                isWinningTarget
-                  ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-emerald-500/30 hover:shadow-emerald-500/50 hover:brightness-110'
-                  : 'bg-brand-600 hover:bg-brand-500 text-white shadow-brand-500/25 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-brand-600'
-              }`}
-            >
-              {isSubmitting ? (
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Validating Word...</span>
-                </div>
-              ) : isWinningTarget ? (
-                <>
-                  <Sparkles className="w-4 h-4 text-amber-300" />
-                  <span>CLAIM VICTORY ({inputVal})</span>
-                </>
-              ) : (
-                <>
-                  <span>Submit Word Shift</span>
-                  <CornerDownLeft className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          ) : (
-            <div className="py-3 px-4 rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-card/40 text-center text-xs sm:text-sm font-medium text-slate-500">
-              <span className="inline-block w-2 h-2 rounded-full bg-amber-500 animate-ping mr-2" />
-              Opponent's turn ({opponentName})
-            </div>
-          )}
-        </div>
-      </form>
+  return <div className="playArea">
+    <div className="row goal"><span>Current <strong>{word}</strong></span><ArrowRight size={20}/><span>Target <strong className="gold">{room.targetWord}</strong></span></div>
+    <h2 aria-live="polite" className="turnHeading">
+      <span key={room.currentTurn} className={mine ? 'turnIn' : 'turnOut'}>
+        {mine ? 'Your turn' : partner.name + '’s turn'}
+      </span>
+    </h2>
+    <div ref={board} className={'tiles board' + (local || error ? ' rejected' : '')}>
+      {[...draft].map((c, i) => <button key={i} disabled={!enabled}
+        aria-label={'Letter ' + (i + 1) + ', ' + c} aria-pressed={i === selected}
+        className={'tile ' + (word[i] !== c ? 'mint' : i === selected ? 'lilac' : '')}
+        onClick={() => { reset(); select(i); playSound('tap'); vibrate('tap'); }}>{c}</button>)}
     </div>
-  );
+    <p className={'hint ' + (error || local ? 'bad' : '')} role="status">
+      {error || local || (!mine ? 'Waiting for your friend’s move…' :
+        typing ? 'Type a four-letter word and press Enter.' :
+        selected === null ? 'Select a tile, then choose a new letter.' : changed ? word + ' → ' + draft : 'Choose a letter to replace ' + word[selected] + '.')}
+    </p>
+    <div className="keyboard" role="group" aria-label="Letter keyboard" aria-disabled={!enabled}>
+      {['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map((row, i) =>
+        <div key={row}>
+          {[...row].map(c => <button disabled={!enabled} key={c} onClick={() => type(c)}>{c}</button>)}
+          {i === 2 && <button disabled={!enabled} aria-label="Undo change" onClick={reset}><Delete size={22}/></button>}
+        </div>)}
+      <button className="btn violet" disabled={!enabled || changed !== 1 || draft.includes(' ')} onClick={confirm}>
+        {!mine ? <><LockKeyhole size={20}/> Keyboard locked</> :
+          <>{pending ? 'Checking…' : draft === room.targetWord ? 'Finish together!' : 'Confirm shift'} <ArrowRight/></>}
+      </button>
+    </div>
+  </div>;
 }

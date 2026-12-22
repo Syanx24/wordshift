@@ -143,7 +143,8 @@ async function run() {
     });
   });
 
-  // Trigger game start (manual start to avoid waiting full 3s in test)
+  // Only the persisted server deadline can start a round.
+  await new Promise(resolve => setTimeout(resolve, Math.max(0, Date.parse(joinRes.data.room.startsAt) - Date.now() + 50)));
   console.log('\n[STEP 5] Trigger Game Start (status -> playing)');
   const startRes = await makeRequest('POST', `/rooms/${roomId}/start`);
   console.log('Start match status:', startRes.status, 'Room status:', startRes.data.room?.status);
@@ -224,8 +225,8 @@ async function run() {
 
     if (m.isWinning) {
       console.log(`Move ${i + 1}: ${m.player} played WINNING target word "${m.word}"! Winner: ${res.data.room?.winner}`);
-      if (res.data.room?.status !== 'completed' || res.data.room?.winner !== 'player2') {
-        throw new Error('Winning move must complete game and set winner to player2');
+      if (res.data.room?.status !== 'completed' || res.data.room?.winner !== 'both') {
+        throw new Error('Reaching the target must complete the game for both players');
       }
     } else {
       console.log(`Move ${i + 1}: ${m.player} played "${m.word}" -> Accepted. Next turn: ${res.data.room?.currentTurn}`);

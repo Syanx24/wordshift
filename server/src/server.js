@@ -1,91 +1,64 @@
+import 'dotenv/config';
 import express from 'express';
-import http from 'http';
+import http from 'node:http';
+import mongoose from 'mongoose';
 import { Server as SocketIOServer } from 'socket.io';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import { connectDB } from './config/db.js';
 import roomRoutes from './routes/roomRoutes.js';
 import { initializeSocket } from './sockets/roomSocket.js';
 
-dotenv.config();
-
 const app = express();
 const server = http.createServer(app);
-
-const PORT = process.env.PORT || 5000;
-const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
-
-const allowedOrigins = [
-  CLIENT_URL,
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  'http://localhost:3000',
-  'http://127.0.0.1:3000'
-].filter(Boolean);
-
-const corsOptions = {
-  origin: (origin, callback) => {
-    // Allow non-browser requests (mobile, postman, curl)
-    if (!origin) return callback(null, true);
-
-    if (
-      allowedOrigins.includes(origin) ||
-      /\.vercel\.app$/.test(origin) ||
-      process.env.NODE_ENV !== 'production'
-    ) {
-      return callback(null, true);
-    }
-    return callback(null, true); // Permissive in deployment to avoid blocking multiplayer invitations
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']
-};
-
-// Setup Socket.IO
+const port = process.env.PORT || 5000;
+const corsOptions = { origin: true, methods: ['GET', 'POST', 'OPTIONS'] };
 const io = new SocketIOServer(server, {
-  cors: corsOptions
+  cors: corsOptions, maxHttpBufferSize: 16384, pingInterval: 10000, pingTimeout: 10000
 });
 
-// Middleware
 app.use(cors(corsOptions));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-// Request logging in development
-app.use((req, res, next) => {
-  console.log(`[HTTP] ${req.method} ${req.url}`);
+app.use(express.json({ limit: '16kb' }));
+app.use(express.urlencoded({ extended: false, limit: '16kb' }));
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  if (mongoose.connection.readyState !== 1 && !req.path.startsWith('/words/')) {
+    return res.status(503).json({ success: false, status: 'offline', error: 'Reconnecting to game storage. Please try again shortly.' });
+  }
   next();
 });
-
-// Routes
+app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Date(), service: 'wordshift-backend' }));
 app.use('/api', roomRoutes);
-
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    timestamp: new Date().toISOString(),
-    service: 'wordshift-backend'
-  });
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  res.status(err.status || 500).json({ success: false, error: err.status === 413 ? 'Request too large.' : 'Unable to process this request.' });
 });
 
-// Initialize Socket.IO event handlers
 initializeSocket(io);
 
-// Start server
+server.on('error', err => {
+  if (err.code === 'EADDRINUSE') {
+    console.error('Port %s in use. Retrying in 5 seconds.', port);
+    setTimeout(listen, 5000);
+  } else {
+    console.error('Unable to start HTTP server', err.code);
+    process.exit(1);
+  }
+});
+function listen() {
+  if (!server.listening) server.listen(port);
+}
+server.on('listening', () => console.log('WORDSHIFT listening on port', server.address().port));
+
+// Mongoose retries runtime outages automatically. Initial connection failures need a retry loop.
 async function startServer() {
   try {
     await connectDB();
-    server.listen(PORT, () => {
-      console.log(`🚀 WORDSHIFT backend server running on http://localhost:${PORT}`);
-      console.log(`📡 Socket.IO listening for real-time room events`);
-    });
   } catch (err) {
-    console.error('Failed to start server:', err);
-    process.exit(1);
+    console.warn('[MongoDB] Initial connection failed, retrying', err.name);
+    setTimeout(startServer, 5000);
   }
+  listen();
 }
-
 startServer();
 
 export { app, server, io };
