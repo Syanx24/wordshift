@@ -27,15 +27,12 @@ export default function Buddy({ star = false }) {
           <rect x="66" y="28" width="141" height="143" rx="31" fill={color}/>
           <path d="M81 61Q82 44 101 42" stroke="white" strokeWidth="6"/>
         </>}
-        <g fill="white">
-          <ellipse cx="127" cy="90" rx="15" ry="25"/>
-          {star ? <path d="M151 92Q167 74 177 94" strokeWidth="6"/> : <ellipse cx="162" cy="89" rx="15" ry="25"/>}
-        </g>
+        {[124, 162].map(x => <g key={x} transform={`translate(${x} 89)`}>
+          <ellipse rx="15" ry="24" fill="white"/>
+          <ellipse cx="3.5" cy="3" rx="8.5" ry="15" fill="currentColor" stroke="none"/>
+          <circle cx="6" cy="-4" r="3" fill="white" stroke="none"/>
+        </g>)}
         <g fill="currentColor" stroke="none">
-          <ellipse cx="132" cy="94" rx="8.8" ry="15"/>
-          {!star && <ellipse cx="167" cy="93" rx="8.8" ry="15"/>}
-          <circle cx="135" cy="87" r="3" fill="white"/>
-          {!star && <circle cx="170" cy="86" r="3" fill="white"/>}
           <ellipse cx="101" cy="116" rx="11" ry="6" fill={star ? '#ff5474' : '#ff90a2'}/>
           <ellipse cx="182" cy="113" rx="9" ry="5" fill={star ? '#ff5474' : '#ff90a2'}/>
         </g>
